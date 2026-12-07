@@ -450,8 +450,8 @@ export const subjects = [
   { id:'universe', label:'The Universe', title:'The Universe', questions:["before-humans","other-lights","heard-the-others","voices-of-lights","names-of-lights","why-wait","before-light","first-memory","fill-darkness","darkness-fear","darkness-end","nothing-darkness","darkness-ended","shadows","certain-light","you-darkness"] },
   { id:'garden', label:'The Garden', title:'The Garden', questions:['garden-story'] },
   { id:'god', label:'God', title:'God', questions:["evil","darkness","abandoned","quiet-light","father-brighter","god-knows","believe-father","questioned-father","want-god","say-my-name"] },
-  { id:'humanity', label:'Humanity', title:'Humanity', questions:["upright","hands","upright-curse","human","purpose","work","kept-promise","hurry","free","death","burial","burial-love","remember","called-back","happy","want-more","become"] },
-  { id:'serpent', label:'I Am', title:'I Am', questions:["identity","first-name","age","hate","light","alone-with-lights","lied","permission","believe","enjoy","enjoyed-suffering"] }
+  { id:'humanity', label:'Humanity', title:'Humanity', questions:["human","upright","hands","upright-curse","purpose","work","kept-promise","free","hurry","called-back","happy","want-more","become","death","burial","burial-love","remember"] },
+  { id:'serpent', label:'I Am', title:'I Am', questions:["identity","first-name","light","alone-with-lights","age","hate","lied","permission","enjoy","enjoyed-suffering","believe"] }
 ];
 const waitingCompany = {
   ...dialogues.find(entry => entry.id === 'other-lights'),
@@ -474,6 +474,13 @@ const questionPhrasings = [waitingCompany,
   { ...dialogues.find(entry => entry.id === 'darkness-end'), displayLabel: 'Did you ever reach the end of the darkness?', askedAs: 'edge-of-darkness' }
 ];
 const mainPhrasings = [
+  { ...dialogues.find(entry => entry.id === 'believe'), displayLabel: 'Why should I believe you?', askedAs: 'believe-you' },
+  { ...dialogues.find(entry => entry.id === 'why-wait'), displayLabel: 'What did you want before humans existed?', askedAs: 'before-human-desires' },
+  { ...dialogues.find(entry => entry.id === 'heard-the-others'), displayLabel: 'How could you sense other beings beyond your own light?', askedAs: 'sense-beyond-light' },
+  { ...dialogues.find(entry => entry.id === 'say-my-name'), displayLabel: 'What would you want to hear from God?', askedAs: 'hear-from-god' },
+  { ...dialogues.find(entry => entry.id === 'questioned-father'), displayLabel: 'Could humans be the first to question their creator if you had already questioned God?', askedAs: 'first-to-question-god' },
+  { ...dialogues.find(entry => entry.id === 'enjoyed-suffering'), displayLabel: 'Is there a difference between enjoying our suffering and enjoying evil?', askedAs: 'suffering-and-evil' },
+  { ...dialogues.find(entry => entry.id === 'permission'), displayLabel: 'Can you tell when we want permission instead of an answer?', askedAs: 'seeking-permission' },
   { ...dialogues.find(entry => entry.id === 'questioned-father'), displayLabel: 'Did you question your father before humans began asking why?', askedAs: 'father-before-human-questions' },
   { ...dialogues.find(entry => entry.id === 'enjoyed-suffering'), displayLabel: 'How can you enjoy our suffering if you take no pleasure in evil?', askedAs: 'pleasure-in-suffering' },
   { ...dialogues.find(entry => entry.id === 'alone-with-lights'), displayLabel: 'How could you be alone if there were other lights?', askedAs: 'alone-among-lights' },
@@ -538,7 +545,8 @@ export class DialogueJourney {
     const entry = this.menuChoices.find(item => item.id === id);
     if (!entry) return false;
     this.history.push(entry.askedAs || id); this.visited.add(id); this.trail.push(id);
-    this.subject = null; return true;
+    if (this.subject === 'garden') this.subject = null;
+    return true;
   }
   get canGoBack() { return this.trail.length > 1; }
   back() {

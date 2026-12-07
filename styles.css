@@ -813,5 +813,5 @@ dialog header,dialog article {
 .subject-title:not([hidden]) + .question-navigation { margin: 0; padding: 0; border: 0; }
 
 @media (max-width: 650px) {
-  #encounter:has(.subject-title:not([hidden])) .upper-deck { position: relative; }
+  .browsing-questions .upper-deck { position: relative; }
 }

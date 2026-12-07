@@ -15,6 +15,7 @@ function walk() {
 
 test('a return restores the answer, choices, Back trail, transcript, and preferences', () => {
   const storage = memory(), journey = walk();
+  journey.back(); // Leave the section before returning to the previous answer.
   journey.back();
   assert.ok(saveSession(journey, { muted: true, still: true }, () => storage));
   const saved = loadSession(() => storage);

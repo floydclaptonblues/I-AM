@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DialogueJourney, subjects } from '../dialogue.js';
 
-test('every question is available on first entry and returns to all five sections', () => {
+test('every question stays available and answers retain their selected section', () => {
   const all = subjects.flatMap(s=>s.questions);
   assert.equal(new Set(all).size, all.length);
   assert.deepEqual(subjects.map(s=>s.questions.length),[16,1,10,17,11]);
@@ -12,7 +12,8 @@ test('every question is available on first entry and returns to all five section
       assert.ok(j.selectSubject(section.id));
       assert.deepEqual(j.menuChoices.map(row=>row.id),section.questions);
       assert.ok(j.choose(id));
-      assert.deepEqual(j.menuChoices.map(row=>row.id),subjects.map(s=>s.id));
+      assert.equal(j.subject,section.id==='garden'?null:section.id);
+      assert.deepEqual(j.menuChoices.map(row=>row.id),section.id==='garden'?subjects.map(s=>s.id):section.questions);
       const restored = new DialogueJourney();
       assert.ok(restored.restore(j.snapshot()));
       assert.deepEqual(restored.transcript,j.transcript);

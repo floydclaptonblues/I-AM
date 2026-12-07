@@ -31,11 +31,13 @@ function savedJourney(route=[]) {
     
     else { journey.selectSubject(subjects.find(s=>s.questions.includes(id)).id); assert.ok(journey.choose(id)); }
   }
+  if (journey.subject) journey.back();
   return journey.snapshot();
 }
 const finaleRoute=['identity','age','before-humans','why-wait','before-light','father-brighter','god-knows','believe-father','want-god','fill-darkness','darkness-end','nothing-darkness','darkness-ended','called-back','happy','certain-light'];
 const choose = async (page,id) => {
   const subject=subjects.find(item=>item.questions.includes(id));
+  if (await page.getByRole('button',{name:'Return to subjects'}).count()) await page.getByRole('button',{name:'Return to subjects'}).click();
   await page.locator('[data-subject="'+subject.id+'"]').click();
   if (id!=='garden-story') await page.locator('[data-question="'+id+'"]').click();
 };
@@ -117,7 +119,7 @@ test('a saved mute resets on reload and a blocked opening starts on the first se
   await page.getByRole('button',{name:"What's the evil thing you did to us once we stood upright?",exact:true}).click();
   await page.waitForFunction(()=>testTracks.at(-1)?.src.includes('upright-curse-'));
   assert.match(await page.locator('#answer-accessible').textContent(),/lowly primates/);
-  assert.equal(await page.locator('[data-subject]:enabled').count(),5);
+  assert.equal(await page.locator('[data-question]:enabled').count(),17);
 });
 
 test('keyboard focus receives one complete answer; speech never replaces or rearranges it',async t=>{
@@ -161,7 +163,6 @@ test('a challenge is available immediately and is stored in Review',async t=>{
   const page=await open(t);await choose(page,'alone-with-lights');
   const answer=await page.locator('#answer-accessible').textContent();
   await page.reload();assert.equal(await page.locator('#answer-accessible').textContent(),answer);
-  await page.locator('[data-subject="serpent"]').click();
   assert.equal(await page.locator('[data-question="alone-with-lights"]').isEnabled(),true);
   await page.locator('.utilities summary').click();await page.locator('#review').click();assert.ok((await page.locator('#history').innerText()).includes(answer));
 });
@@ -192,7 +193,7 @@ test('Stop, Back and restart clean up an interrupted finale without stale reveal
     await choose(page,'you-darkness');
     if(action==='back') {
       await page.locator('#back-questions').click();
-      assert.equal(await page.locator('#answer-accessible').textContent(),'What else would I be?');
+      assert.equal(await page.locator('#answer-accessible').textContent(),'Who told you to ask me that?');
       assert.equal(await page.locator('[data-question="you-darkness"]').count(),0);
     } else if(action==='restart') {
       await page.locator('.utilities summary').click();await page.locator('#restart').click();
@@ -247,7 +248,7 @@ test('browsers without ImageDecoder pause the same garden video frame and resume
   await page.waitForFunction(time=>document.getElementById('garden-video').currentTime>time,frame.time);
 });
 
-test('a visitor can ask any question first in each section, then sees the five subjects',async t=>{
+test('a visitor can ask any question first and continue within the same section',async t=>{
   const page=await open(t,{width:390,height:844,mobile:true});
   const menu=page.locator('#question-list button');
   for(const section of subjects){
@@ -260,11 +261,15 @@ test('a visitor can ask any question first in each section, then sees the five s
     } else {
       assert.match(await page.locator('#answer-accessible').textContent(),/You have made a thousand Edens/);
     }
+    if (section.id!=='garden') {
+      assert.deepEqual(await menu.evaluateAll(nodes=>nodes.map(node=>node.dataset.question)),section.questions);
+      await page.getByRole('button',{name:'Return to subjects'}).click();
+    }
     assert.deepEqual(await menu.evaluateAll(nodes=>nodes.map(node=>node.dataset.subject)),subjects.map(s=>s.id));
     assert.equal(await page.getByText('Main questions',{exact:true}).count(),0);
   }
   await page.reload(); await page.locator('[data-subject="serpent"]').click();
-  assert.equal(await page.locator('[data-question="enjoy"]').getAttribute('data-visited'),'true');
+  assert.equal(await page.locator('[data-question="enjoyed-suffering"]').getAttribute('data-visited'),'true');
   assert.equal(await page.locator('[data-question="memory"]').count(),0);
   await page.getByRole('button',{name:'Return to subjects'}).click();
   assert.equal(await page.evaluate(()=>document.activeElement.dataset.subject),'serpent');
@@ -289,10 +294,11 @@ for (const width of [320, 1366]) {
       await last.scrollIntoViewIfNeeded();
       const box=await last.boundingBox();
       assert.ok(box.x>=0 && box.x+box.width<=width && box.y>=0 && box.y+box.height<=page.viewportSize().height+1);
-      // Asking a familiar question should allow the same section to open again.
+      // Two answers can be asked consecutively without reopening the section.
       await rows.first().click();
-      assert.equal(await page.locator('[data-subject]:enabled').count(),5);
-      await page.locator('[data-subject="'+section.id+'"]').click();
+      assert.deepEqual(await rows.evaluateAll(nodes=>nodes.map(n=>n.dataset.question)),section.questions);
+      await rows.nth(1).click();
+      assert.equal(await page.locator('#answer-accessible').textContent(),dialogues.find(d=>d.id===section.questions[1]).text);
       await page.reload();
       await rows.first().waitFor();
       assert.deepEqual(await rows.evaluateAll(nodes=>nodes.map(n=>n.dataset.question)),section.questions);
@@ -306,7 +312,7 @@ test('two-digit shortcuts can ask the darkness question on a first visit',async 
   await page.keyboard.press('1'); await page.keyboard.press('1'); await page.keyboard.press('6');
   await page.waitForFunction(()=>document.getElementById('answer-accessible').textContent==='Who told you to ask me that?');
   await page.locator('#question-list').waitFor({state:'visible'});
-  assert.equal(await page.locator('#question-list [data-subject]').count(),5);
+  assert.equal(await page.locator('#question-list [data-question]').count(),16);
 });
 for (const width of [390,1366]) {
   test('real David audio plays, stops and replays at width '+width,async t=>{
@@ -367,6 +373,6 @@ test('the existing voiced exchanges can each be the first question in a section'
   for (const id of ['voices-of-lights','quiet-light','say-my-name','burial-love','kept-promise','first-name','permission','upright-curse']){
     await choose(page,id);
     await page.waitForFunction(id=>{const a=document.getElementById('voice-track');return a.currentSrc.includes('/'+id+'-')&&a.currentTime>.12;},id);
-    assert.equal(await page.locator('#question-list [data-subject]').count(),5);
+    assert.equal(await page.locator('#question-list [data-question]').count(),subjects.find(s=>s.questions.includes(id)).questions.length);
   }
 });

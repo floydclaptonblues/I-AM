@@ -1,5 +1,5 @@
-import { opening, DialogueJourney, questionLabel, subjects } from './dialogue.js?v=evil-chuckle-1';
-import { loadSession, saveSession } from './session.js?v=evil-chuckle-1';
+import { opening, DialogueJourney, questionLabel, subjects } from './dialogue.js?v=section-flow-1';
+import { loadSession, saveSession } from './session.js?v=section-flow-1';
 import { FirstVisitGreeting } from './speech.js?v=sound-humor-1';
 import { RecordedNarrator } from './recorded-voice.js?v=evil-chuckle-1';
 import { AnswerView } from './answer.js?v=immersion-1';
@@ -107,6 +107,7 @@ function renderChoices({ focus = false, focusId = null } = {}) {
   });
   $('question-list').replaceChildren(fragment);
   const selectedSubject = Boolean(journey.subject);
+  document.body.classList.toggle('browsing-questions', selectedSubject && focus);
   const menuSubject = journey.menuSubject;
   $('subject-title').hidden = !menuSubject;
   $('subject-title').textContent = menuSubject?.title || '';
@@ -116,6 +117,7 @@ function renderChoices({ focus = false, focusId = null } = {}) {
   else $('question-list').after(navigation);
   navigation.hidden = !journey.canGoBack && !selectedSubject;
   $('back-questions').setAttribute('aria-label', selectedSubject ? 'Return to subjects' : 'Go back to the previous answer');
+  $('back-questions').textContent = selectedSubject ? '← SECTIONS' : '← BACK';
   $('questions').scrollTop = 0;
   if (focus) {
     const target = (focusId && $('question-list').querySelector('[data-question="'+focusId+'"], [data-subject="'+focusId+'"]:enabled'))
