@@ -65,7 +65,7 @@ export const dialogues = [
     "requires": [
       "test"
     ],
-    "text": "I taught you nothing. I bit you, and some did not rise again. At first you waited beside them. Then you returned to the tree. When you came back, they were still there. You began to understand. Not because you were wise, but because the dead were patient."
+    "text": "I taught you nothing. You began a sentence and remembered there was no one left to hear the end of it. Then you understood that one day, someone would do the same for you. You learned to miss the living before they were gone."
   },
   {
     "id": "burial",
@@ -73,7 +73,7 @@ export const dialogues = [
     "requires": [
       "death"
     ],
-    "text": "Because you could not bear to see them. The sight of your brothers lying beneath the tree made the fruit less desirable. So you hid them under the earth. Later you brought flowers. You told yourselves it was an act of love. Perhaps it became one. But I remember the first burial."
+    "text": "To put an end to looking. Yet you marked the place, so you could find it again. You had hidden the dead from your eyes and given your grief somewhere to go. I understood the hiding. The returning was harder to explain. Perhaps that was an act of love."
   },
   {
     "id": "remember",

@@ -1,7 +1,7 @@
-import { opening, DialogueJourney, questionLabel, subjects } from './dialogue.js?v=humanity-death-1';
-import { loadSession, saveSession } from './session.js?v=humanity-death-1';
+import { opening, DialogueJourney, questionLabel, subjects } from './dialogue.js?v=humanity-grief-1';
+import { loadSession, saveSession } from './session.js?v=humanity-grief-1';
 import { FirstVisitGreeting } from './speech.js?v=sound-humor-1';
-import { RecordedNarrator } from './recorded-voice.js?v=mobile-flow-2';
+import { RecordedNarrator } from './recorded-voice.js?v=humanity-grief-1';
 import { AnswerView } from './answer.js?v=immersion-1';
 import { GardenPlayer } from './background.js?v=immersion-1';
 import { Portrait } from './portrait.js?v=mouth-1';

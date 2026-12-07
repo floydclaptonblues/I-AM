@@ -370,7 +370,7 @@ test('mobile jaw follows jumps in audio time, holds vowels, and closes for silen
 
 test('the existing voiced exchanges can each be the first question in a section',async t=>{
   const page=await open(t,{width:390,height:844,mobile:true,mock:false,muted:false});
-  for (const id of ['voices-of-lights','quiet-light','say-my-name','burial-love','kept-promise','first-name','permission','upright-curse','questioned-father']){
+  for (const id of ['voices-of-lights','quiet-light','say-my-name','burial-love','kept-promise','first-name','permission','upright-curse','questioned-father','death','burial']){
     await choose(page,id);
     await page.waitForFunction(id=>{const a=document.getElementById('voice-track');return a.currentSrc.includes('/'+id+'-')&&a.currentTime>.12;},id);
     assert.equal(await page.locator('#question-list [data-question]').count(),subjects.find(s=>s.questions.includes(id)).questions.length);
