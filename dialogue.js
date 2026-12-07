@@ -447,7 +447,7 @@ dialogues.push({
 
 
 export const subjects = [
-  { id:'universe', label:'The Universe', title:'The Universe', questions:["before-humans","other-lights","heard-the-others","voices-of-lights","names-of-lights","why-wait","before-light","first-memory","fill-darkness","darkness-fear","darkness-end","nothing-darkness","darkness-ended","shadows","certain-light","you-darkness"] },
+  { id:'universe', label:'The Universe', title:'The Universe', questions:["before-humans","other-lights","heard-the-others","voices-of-lights","names-of-lights","why-wait","fill-darkness","before-light","first-memory","darkness-fear","darkness-end","nothing-darkness","darkness-ended","shadows","certain-light","you-darkness"] },
   { id:'garden', label:'The Garden', title:'The Garden', questions:['garden-story'] },
   { id:'god', label:'God', title:'God', questions:["evil","darkness","abandoned","quiet-light","father-brighter","god-knows","believe-father","questioned-father","want-god","say-my-name"] },
   { id:'humanity', label:'Humanity', title:'Humanity', questions:["human","upright","hands","purpose","work","kept-promise","free","hurry","upright-curse","called-back","happy","want-more","become","death","burial","burial-love","remember"] },
