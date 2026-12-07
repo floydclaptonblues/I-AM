@@ -370,9 +370,56 @@ test('mobile jaw follows jumps in audio time, holds vowels, and closes for silen
 
 test('the existing voiced exchanges can each be the first question in a section',async t=>{
   const page=await open(t,{width:390,height:844,mobile:true,mock:false,muted:false});
-  for (const id of ['voices-of-lights','quiet-light','say-my-name','burial-love','kept-promise','first-name','permission','upright-curse']){
+  for (const id of ['voices-of-lights','quiet-light','say-my-name','burial-love','kept-promise','first-name','permission','upright-curse','questioned-father']){
     await choose(page,id);
     await page.waitForFunction(id=>{const a=document.getElementById('voice-track');return a.currentSrc.includes('/'+id+'-')&&a.currentTime>.12;},id);
     assert.equal(await page.locator('#question-list [data-question]').count(),subjects.find(s=>s.questions.includes(id)).questions.length);
   }
 });
+
+for (const [width,height] of [[320,568],[390,844]]) {
+  test('mobile returns to the selected question without hiding any choices at '+width,async t=>{
+    const page=await open(t,{width,height,mobile:true,reduced:true});
+    for (const section of subjects.filter(s=>s.id!=='garden')) {
+      await page.locator('[data-subject="'+section.id+'"]').click();
+      const id=section.questions.at(-2);
+      const selected=page.locator('[data-question="'+id+'"]');
+      await selected.click();
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'caption');
+      const caption=await page.locator('#caption').boundingBox();
+      const controls=await page.locator('.control-rail').boundingBox();
+      assert.ok(caption.y>=controls.y+controls.height-1,'Answer is not obscured by sticky controls');
+      await page.getByRole('button',{name:'Return to your place in the questions'}).click();
+      assert.equal(await page.evaluate(()=>document.activeElement.dataset.question),id);
+      let box=await selected.boundingBox();
+      assert.ok(box.y>=0 && box.y+box.height<=height,'Selected row is in view');
+      assert.deepEqual(await page.locator('#question-list button').evaluateAll(nodes=>nodes.map(n=>n.dataset.question)),section.questions);
+      await page.getByRole('button',{name:'Return to subjects',exact:true}).click();
+      await page.locator('[data-subject="'+section.id+'"]').click();
+      assert.equal(await page.evaluate(()=>document.activeElement.dataset.question),id);
+      box=await selected.boundingBox();
+      assert.ok(box.y>=0 && box.y+box.height<=height,'Reopening the section remembers the row');
+      await selected.click();
+      await page.reload();
+      await page.getByRole('button',{name:'Return to your place in the questions'}).click();
+      assert.equal(await page.evaluate(()=>document.activeElement.dataset.question),id);
+      await page.getByRole('button',{name:'Return to subjects',exact:true}).click();
+    }
+  });
+
+  test('Garden sound controls remain reachable while reading on mobile at '+width,async t=>{
+    const page=await open(t,{width,height,mobile:true,reduced:true});
+    await page.locator('[data-subject="garden"]').click();
+    for (const amount of [0,300,600]) {
+      await page.evaluate(y=>window.scrollBy(0,y),amount);
+      const stop=await page.locator('#stop').boundingBox();
+      const portrait=await page.locator('.upper-deck').boundingBox();
+      assert.ok(stop.y>=portrait.y+portrait.height-1 && stop.y+stop.height<=height,'Sound controls remain below the portrait and inside the screen');
+    }
+    await audit(page,'garden-sticky-controls-'+width);
+    await page.screenshot({path:results+'/garden-sticky-controls-'+width+'.png'});
+    await page.getByRole('button',{name:'Return to sections',exact:true}).click();
+    assert.equal(await page.locator('#question-list [data-subject]').count(),5);
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.subject),'universe');
+  });
+}

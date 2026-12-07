@@ -369,7 +369,7 @@ export const contradictions = [
     id: 'questioned-father', requires: ['before-light', 'called-back'],
     contexts: ['before-light', 'called-back', 'father-brighter'],
     label: "You said no one questioned the creator until we appeared. Didn't you question your father?",
-    text: 'I said creation called back. You mistake the light for the things it illuminated. Or perhaps I have mistaken them.'
+    text: 'Yes. I asked what existed before my light. He never answered. When you began asking why, I recognized the sound.'
   },
   {
     id: 'enjoyed-suffering', requires: ['enjoy', 'age'], contexts: ['enjoy', 'age'],
@@ -450,7 +450,7 @@ export const subjects = [
   { id:'universe', label:'The Universe', title:'The Universe', questions:["before-humans","other-lights","heard-the-others","voices-of-lights","names-of-lights","why-wait","before-light","first-memory","fill-darkness","darkness-fear","darkness-end","nothing-darkness","darkness-ended","shadows","certain-light","you-darkness"] },
   { id:'garden', label:'The Garden', title:'The Garden', questions:['garden-story'] },
   { id:'god', label:'God', title:'God', questions:["evil","darkness","abandoned","quiet-light","father-brighter","god-knows","believe-father","questioned-father","want-god","say-my-name"] },
-  { id:'humanity', label:'Humanity', title:'Humanity', questions:["human","upright","hands","upright-curse","purpose","work","kept-promise","free","hurry","called-back","happy","want-more","become","death","burial","burial-love","remember"] },
+  { id:'humanity', label:'Humanity', title:'Humanity', questions:["human","upright","hands","purpose","work","kept-promise","free","hurry","upright-curse","called-back","happy","want-more","become","death","burial","burial-love","remember"] },
   { id:'serpent', label:'I Am', title:'I Am', questions:["identity","first-name","light","alone-with-lights","age","hate","lied","permission","enjoy","enjoyed-suffering","believe"] }
 ];
 const waitingCompany = {
@@ -474,6 +474,8 @@ const questionPhrasings = [waitingCompany,
   { ...dialogues.find(entry => entry.id === 'darkness-end'), displayLabel: 'Did you ever reach the end of the darkness?', askedAs: 'edge-of-darkness' }
 ];
 const mainPhrasings = [
+  { ...dialogues.find(entry => entry.id === 'questioned-father'), displayLabel: 'Did you question God before we did?', askedAs: 'question-god-before-us' },
+  { ...dialogues.find(entry => entry.id === 'enjoyed-suffering'), displayLabel: 'You say you don’t enjoy evil. Then why did you enjoy our suffering?', askedAs: 'challenge-enjoyed-suffering' },
   { ...dialogues.find(entry => entry.id === 'believe'), displayLabel: 'Why should I believe you?', askedAs: 'believe-you' },
   { ...dialogues.find(entry => entry.id === 'why-wait'), displayLabel: 'What did you want before humans existed?', askedAs: 'before-human-desires' },
   { ...dialogues.find(entry => entry.id === 'heard-the-others'), displayLabel: 'How could you sense other beings beyond your own light?', askedAs: 'sense-beyond-light' },

@@ -5,10 +5,10 @@ import { sentencePause, defaultPacing } from '../speech.js';
 import { sentenceRanges } from '../answer.js';
 import { loadSession, saveSession } from '../session.js';
 
-test('the supplied three reactions are exact and no prior answers are replaced', () => {
+test('the God exchange stands alone and the other two reactions are retained', () => {
   assert.equal(dialogues.length,61);
   assert.deepEqual(contradictions.map(d=>d.text), [
-    'I said creation called back. You mistake the light for the things it illuminated. Or perhaps I have mistaken them.',
+    'Yes. I asked what existed before my light. He never answered. When you began asking why, I recognized the sound.',
     'I wondered when you would notice.',
     'Alone is not the absence of others. It is the absence of anyone who can see you.'
   ]);

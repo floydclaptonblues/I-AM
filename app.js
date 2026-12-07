@@ -1,7 +1,7 @@
-import { opening, DialogueJourney, questionLabel, subjects } from './dialogue.js?v=section-flow-1';
-import { loadSession, saveSession } from './session.js?v=section-flow-1';
+import { opening, DialogueJourney, questionLabel, subjects } from './dialogue.js?v=mobile-flow-2';
+import { loadSession, saveSession } from './session.js?v=mobile-flow-2';
 import { FirstVisitGreeting } from './speech.js?v=sound-humor-1';
-import { RecordedNarrator } from './recorded-voice.js?v=evil-chuckle-1';
+import { RecordedNarrator } from './recorded-voice.js?v=mobile-flow-2';
 import { AnswerView } from './answer.js?v=immersion-1';
 import { GardenPlayer } from './background.js?v=immersion-1';
 import { Portrait } from './portrait.js?v=mouth-1';
@@ -12,6 +12,17 @@ const saved = loadSession();
 const journey = saved?.journey || new DialogueJourney();
 let muted = false, still = saved?.still ?? reduced.matches;
 let current = journey.current;
+const questionPlaces = new Map();
+if (journey.subject && subjects.find(s => s.id === journey.subject)?.questions.includes(current.id)) {
+  questionPlaces.set(journey.subject, current.id);
+}
+function measureReadingControls() {
+  document.body.style.setProperty('--portrait-height', document.querySelector('.upper-deck').getBoundingClientRect().height + 'px');
+  document.body.style.setProperty('--controls-height', document.querySelector('.control-rail').getBoundingClientRect().height + 'px');
+}
+const readingControls = new ResizeObserver(measureReadingControls);
+readingControls.observe(document.querySelector('.upper-deck'));
+readingControls.observe(document.querySelector('.control-rail'));
 const garden = new GardenPlayer({ image: $('garden-image'), canvas: $('garden-canvas'), video: $('garden-video') });
 const answer = new AnswerView({ visual: $('answer-visual'), accessible: $('answer-accessible') });
 let greeting, heldResponse;
@@ -68,13 +79,14 @@ function choose(entry) {
     cancelGreeting(); stopResponse(); showText(current.text);
     if (!journey.selectSubject(entry.id)) return;
     if (entry.id === 'garden') { choose(journey.menuChoices[0]); return; }
-    renderChoices({ focus:true });
+    renderChoices({ focus:true, focusId:questionPlaces.get(entry.id) });
     $('status').textContent = '';
     remember();
     if (awaitingSound && !muted) play();
     return;
   }
   if (!journey.choose(entry.id)) return;
+  if (journey.subject) questionPlaces.set(journey.subject, entry.id);
   stopResponse();
   current = journey.current;
   updateSound();
@@ -107,7 +119,11 @@ function renderChoices({ focus = false, focusId = null } = {}) {
   });
   $('question-list').replaceChildren(fragment);
   const selectedSubject = Boolean(journey.subject);
+  document.body.classList.toggle('reading-answer', current.id !== 'opening');
   document.body.classList.toggle('browsing-questions', selectedSubject && focus);
+  $('resume-questions').hidden = focus || (!selectedSubject && current.response !== 'story');
+  $('resume-questions').textContent = selectedSubject ? '↓ QUESTIONS' : '↓ SECTIONS';
+  $('resume-questions').setAttribute('aria-label', selectedSubject ? 'Return to your place in the questions' : 'Return to sections');
   const menuSubject = journey.menuSubject;
   $('subject-title').hidden = !menuSubject;
   $('subject-title').textContent = menuSubject?.title || '';
@@ -119,14 +135,22 @@ function renderChoices({ focus = false, focusId = null } = {}) {
   $('back-questions').setAttribute('aria-label', selectedSubject ? 'Return to subjects' : 'Go back to the previous answer');
   $('back-questions').textContent = selectedSubject ? '← SECTIONS' : '← BACK';
   $('questions').scrollTop = 0;
+  measureReadingControls();
   if (focus) {
     const target = (focusId && $('question-list').querySelector('[data-question="'+focusId+'"], [data-subject="'+focusId+'"]:enabled'))
       || $('question-list').querySelector('button:enabled') || $('back-questions');
     target.focus({ preventScroll: true });
-    if (selectedSubject) $('questions').scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (selectedSubject && focusId) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else if (selectedSubject) $('questions').scrollIntoView({ block: 'start', behavior: 'instant' });
     else target.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
 }
+// Keep the answer on screen until the visitor chooses to browse again. Returning
+// to the selected row preserves context without hiding or reordering questions.
+$('resume-questions').addEventListener('click', () => {
+  cancelGreeting(); stopResponse(); showText(current.text);
+  renderChoices({ focus:true, focusId:questionPlaces.get(journey.subject) });
+});
 function returnToQuestions() {
   cancelGreeting();
   const focusId = journey.subject || subjects.find(item => item.questions.includes(current.id))?.id;
@@ -190,6 +214,7 @@ $('restart').addEventListener('click', askToRestart);
 $('cancel-restart').addEventListener('click', () => $('restart-dialog').close());
 $('confirm-restart').addEventListener('click', () => {
   stopResponse(); journey.reset(); current=journey.current;
+  questionPlaces.clear();
   updateSound();
   $('history').replaceChildren();
   $('restart-dialog').close();

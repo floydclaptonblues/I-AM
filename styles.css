@@ -814,4 +814,14 @@ dialog header,dialog article {
 
 @media (max-width: 650px) {
   .browsing-questions .upper-deck { position: relative; }
+  .reading-answer .lower-deck { display: flex; flex-direction: column; }
+  .reading-answer .control-rail { order: -1; background: #29272a; }
+  .reading-answer:not(.browsing-questions) .control-rail {
+    position: sticky; top: var(--portrait-height); z-index: 4;
+  }
+  .reading-answer #caption, .reading-answer .response-scroll {
+    scroll-margin-top: calc(var(--portrait-height) + var(--controls-height) + 10px);
+  }
+  #resume-questions { grid-column: 1 / -1; }
+  .browsing-questions #question-list button { scroll-margin-top: 12px; }
 }
